@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-ps5:
@@ -30,9 +30,12 @@ jobs:
       - name: Build payload
         run: make -C payload
 
-      - name: Upload ELF
-        uses: actions/upload-artifact@v4
+      - name: Publish ELF to rolling GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: notification-blocker-ps5
-          path: payload/notification_blocker.elf
-          if-no-files-found: error
+          tag_name: latest-build
+          name: Latest PS5 payload build
+          prerelease: true
+          make_latest: false
+          files: payload/notification_blocker.elf
+          fail_on_unmatched_files: true
