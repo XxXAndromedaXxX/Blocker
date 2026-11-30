@@ -17,6 +17,7 @@
 #include <sys/mman.h>
 #include <sys/sysctl.h>
 #include <sys/proc.h>
+#include <sys/user.h>
 
 #include <ps5/kernel.h>
 #include <ps5/klog.h>
