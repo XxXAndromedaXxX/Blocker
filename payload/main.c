@@ -19,6 +19,7 @@
 #include <ps5/klog.h>
 
 #define TARGET_FW_VERSION 0x01020000u
+#define FW_VERSION_MASK   0xffff0000u
 
 /*
  * x86-64: mov eax, 0 ; ret ; nop ; nop
@@ -42,7 +43,10 @@ main(void) {
     fw_version = kernel_get_fw_version();
     klog_printf("[Notification_Blocker] Firmware value: 0x%08x (expected 0x%08x)\n",
                 fw_version, TARGET_FW_VERSION);
-    if (fw_version != TARGET_FW_VERSION) {
+    /* The SDK encodes patch/build data in the low 16 bits (e.g. 10.20.0.6).
+     * Compare the supported firmware family, not the full encoded value.
+     */
+    if ((fw_version & FW_VERSION_MASK) != TARGET_FW_VERSION) {
         klog_printf("[Notification_Blocker] ERROR 1: firmware mismatch; exiting.\n");
         return 1;
     }
