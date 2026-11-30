@@ -18,7 +18,7 @@
 #include <ps5/kernel.h>
 #include <ps5/klog.h>
 
-#define TARGET_FW_VERSION 0x01020000u
+#define TARGET_FW_VERSION 0x10200000u  /* 10.20 (0x01020000 would be 1.02) */
 #define FW_VERSION_MASK   0xffff0000u
 
 /*
