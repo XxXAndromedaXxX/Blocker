@@ -1,0 +1,38 @@
+name: Build PS5 payload
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ps5:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install SDK build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang-18 lld-18 git wget cmake ninja-build python3 curl unzip zlib1g-dev libssl-dev
+
+      - name: Set up PS5 SDK
+        id: sdk
+        uses: ./.github/actions/payload-sdk
+        with:
+          platform: ps5
+
+      - name: Build payload
+        run: make -C payload
+
+      - name: Upload ELF
+        uses: actions/upload-artifact@v4
+        with:
+          name: notification-blocker-ps5
+          path: payload/notification_blocker.elf
+          if-no-files-found: error
