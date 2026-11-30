@@ -36,6 +36,13 @@ main(void) {
     uintptr_t page_address;
     int original_protection;
     uint32_t fw_version;
+    static const char *const libkernel_names[] = {
+        "libkernel.sprx",
+        "libkernel_sys.sprx",
+        "libkernel_web.sprx",
+    };
+    const char *libkernel_name = NULL;
+    size_t i;
 
     klog_printf("[Notification_Blocker] Started. PID=%d\n", (int)pid);
 
@@ -51,12 +58,23 @@ main(void) {
         return 1;
     }
 
-    klog_printf("[Notification_Blocker] Looking up libkernel.sprx...\n");
-    if (kernel_dynlib_handle(pid, "libkernel.sprx", &libkernel_handle) != 0) {
-        klog_printf("[Notification_Blocker] ERROR 2: libkernel.sprx lookup failed.\n");
+    /* libkernel is loaded under different names depending on the process
+     * (the SDK's own loader accepts all three), so try each in turn.
+     */
+    for (i = 0; i < sizeof(libkernel_names) / sizeof(libkernel_names[0]); i++) {
+        klog_printf("[Notification_Blocker] Looking up %s...\n", libkernel_names[i]);
+        if (kernel_dynlib_handle(pid, libkernel_names[i], &libkernel_handle) == 0) {
+            libkernel_name = libkernel_names[i];
+            break;
+        }
+    }
+    if (libkernel_name == NULL) {
+        klog_printf("[Notification_Blocker] ERROR 2: no libkernel module found "
+                    "(tried libkernel.sprx, libkernel_sys.sprx, libkernel_web.sprx).\n");
         return 2;
     }
-    klog_printf("[Notification_Blocker] libkernel handle: 0x%08x\n", libkernel_handle);
+    klog_printf("[Notification_Blocker] Found %s, handle: 0x%08x\n",
+                libkernel_name, libkernel_handle);
 
     klog_printf("[Notification_Blocker] Resolving sceKernelSendNotificationRequest...\n");
     function_address = kernel_dynlib_dlsym(
