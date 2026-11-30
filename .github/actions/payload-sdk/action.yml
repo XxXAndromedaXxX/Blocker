@@ -1,0 +1,48 @@
+name: Payload SDK
+description: Provision the PS5 payload SDK and export its path.
+
+inputs:
+  platform:
+    description: Target platform
+    required: true
+  url:
+    description: Optional prebuilt SDK archive URL
+    required: false
+    default: ""
+  repo:
+    description: SDK source repository
+    required: false
+    default: ""
+  ref:
+    description: SDK branch or tag
+    required: false
+    default: ""
+  cache-key:
+    description: Cache version
+    required: false
+    default: v1
+
+outputs:
+  path:
+    description: Installed SDK directory
+    value: ${{ steps.install.outputs.path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Cache SDK
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      continue-on-error: true
+      with:
+        path: .sdk/${{ inputs.platform }}
+        key: payload-sdk-${{ inputs.platform }}-${{ inputs.ref || inputs.cache-key }}-${{ hashFiles('.github/actions/payload-sdk/install-sdk.sh') }}
+
+    - name: Install SDK
+      id: install
+      shell: bash
+      env:
+        PLATFORM: ${{ inputs.platform }}
+        SDK_URL: ${{ inputs.url }}
+        SDK_REPO: ${{ inputs.repo }}
+        SDK_REF: ${{ inputs.ref }}
+      run: bash "${{ github.action_path }}/install-sdk.sh"
